@@ -1,3 +1,7 @@
+const dashboardServed = window.location.pathname.startsWith('/dashboard/');
+const apiOrigin = dashboardServed ? window.location.origin : 'http://localhost:8000';
+const wsOrigin = apiOrigin.replace(/^http/, 'ws');
+
 // Global variables
 let consumptionChart;
 let trendChart;
@@ -44,7 +48,8 @@ function waitForElement(id, callback, maxAttempts = 50) {
 
 // Initialize all charts
 function initializeAllCharts() {
-    console.log('🔄 Initializing charts...');
+    Chart.defaults.color = '#a9bbcf';
+    Chart.defaults.borderColor = '#293a50';
     
     waitForElement('consumptionChart', () => {
         initializeChart();
@@ -72,7 +77,7 @@ function initializeChart() {
                     data: [0, 0, 0, 0],
                     backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#6b7280'],
                     borderWidth: 2,
-                    borderColor: '#fff'
+                    borderColor: '#172437'
                 }]
             },
             options: {
@@ -192,17 +197,8 @@ function calculateMonthlyBillPrediction() {
     try {
         console.log('💰 Calculating monthly bill prediction...');
         
-        // Get current power consumption - agar data nahi hai toh realistic fallback use karein
-        let currentPower = 0;
-        
-        if (lastData && lastData.total_power) {
-            currentPower = lastData.total_power;
-        } else {
-            // Fallback: Realistic power consumption based on bulb usage
-            currentPower = 150 + Math.random() * 100; // 150W - 250W range
-            console.log('📊 Using fallback power data:', currentPower);
-        }
-        
+        const currentPower = lastData?.total_power ?? 0;
+
         // Calculate hourly consumption (convert watts to kWh)
         const hourlyConsumption = (currentPower / 1000); // 1 hour
         
@@ -374,7 +370,7 @@ function setupWebSocket() {
     console.log('🔌 Setting up WebSocket connection...');
     
     try {
-        const ws = new WebSocket('ws://localhost:8000/ws/live');
+        const ws = new WebSocket(`${wsOrigin}/ws/live`);
         
         ws.onopen = function() {
             console.log('✅ WebSocket connected');
@@ -382,8 +378,16 @@ function setupWebSocket() {
         };
         
         ws.onmessage = function(event) {
-            const data = JSON.parse(event.data);
-            updateDashboard(data);
+            const reading = JSON.parse(event.data);
+            const appliances = {
+                Bulb_40W: reading.bulb1 ? 40 : 0,
+                Bulb_60W: reading.bulb2 ? 60 : 0,
+                Bulb_100W: reading.bulb3 ? 100 : 0
+            };
+            const bulbPower = Object.values(appliances).reduce((sum, value) => sum + value, 0);
+            appliances.Other = Math.max(0, reading.power - bulbPower);
+            updateDashboard({ ...reading, total_power: reading.power, appliances });
+            updateSystemStatus('connected');
         };
         
         ws.onerror = function(error) {
@@ -403,7 +407,7 @@ function setupWebSocket() {
 
 async function fetchData() {
     try {
-        const response = await fetch('http://localhost:8000/api/current-reading');
+        const response = await fetch(`${apiOrigin}/api/current-reading`);
         if (!response.ok) throw new Error(`API responded with status: ${response.status}`);
         
         const data = await response.json();
@@ -418,12 +422,6 @@ async function fetchData() {
         data.current = parseFloat(data.current) || 0;
         data.total_power = parseFloat(data.total_power) || 0;
         
-        // Agar power 0 hai toh realistic fallback use karein
-        if (data.total_power === 0) {
-            data.total_power = 150 + Math.random() * 100;
-            console.log('⚡ Using simulated power data:', data.total_power);
-        }
-        
         updateDashboard(data);
         updateSystemStatus('connected');
         
@@ -431,27 +429,7 @@ async function fetchData() {
         console.error('❌ Fetch error:', error);
         updateSystemStatus('disconnected');
         
-        // Use fallback data for development
-        useFallbackData();
     }
-}
-
-// Fallback data for when API is not available
-function useFallbackData() {
-    const fallbackData = {
-        voltage: 230,
-        current: 0.8 + Math.random() * 0.5,
-        total_power: 150 + Math.random() * 100,
-        appliances: {
-            'Bulb_40W': Math.random() > 0.5 ? 40 : 0,
-            'Bulb_60W': Math.random() > 0.7 ? 60 : 0,
-            'Bulb_100W': Math.random() > 0.6 ? 100 : 0,
-            'Other': Math.random() > 0.8 ? 50 : 0
-        }
-    };
-    
-    console.log('🔄 Using fallback data:', fallbackData);
-    updateDashboard(fallbackData);
 }
 
 // FIXED: Update dashboard with validation
@@ -492,7 +470,7 @@ function updateDashboard(data) {
         updateCurrentConfiguration(data.appliances);
         
         // Update connected bulbs count
-        const connectedCount = Object.values(data.appliances).filter(power => power > 0).length;
+        const connectedCount = ['Bulb_40W', 'Bulb_60W', 'Bulb_100W'].filter(bulb => data.appliances[bulb] > 0).length;
         const connectedBulbs = getElementSafe('connectedBulbs');
         const bulbStatus = getElementSafe('bulbStatus');
         
@@ -502,7 +480,7 @@ function updateDashboard(data) {
     
     // Update last update time
     const lastUpdate = getElementSafe('lastUpdate');
-    if (lastUpdate) lastUpdate.textContent = new Date().toLocaleTimeString();
+    if (lastUpdate && data.timestamp) lastUpdate.textContent = new Date(data.timestamp).toLocaleTimeString();
     
     // Send power data to NILM for real-time analysis
     if (data.total_power > 0) {
@@ -534,7 +512,7 @@ function initializeNILM() {
 // NEW: Connect to NILM WebSocket
 function connectNILMWebSocket() {
     try {
-        nilmWebSocket = new WebSocket('ws://localhost:8000/ws/nilm');
+        nilmWebSocket = new WebSocket(`${wsOrigin}/ws/nilm`);
         
         nilmWebSocket.onopen = function() {
             console.log('🔌 NILM WebSocket connected');
@@ -771,7 +749,7 @@ async function trainNILMModel() {
     updateNILMStatus('Training in progress...', 'info');
 
     try {
-        const response = await fetch('http://localhost:8000/api/nilm/train', {
+        const response = await fetch(`${apiOrigin}/api/nilm/train`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -937,32 +915,22 @@ function initializeAnalyticsChart(chartId) {
 function updateSystemStatus(status = 'checking') {
     const esp32Status = getElementSafe('esp32Status');
     const apiStatus = getElementSafe('apiStatus');
-    
-    if (esp32Status && apiStatus) {
-        if (status === 'connected') {
-            esp32Status.textContent = 'Connected';
-            esp32Status.style.color = '#4CAF50';
-            apiStatus.textContent = 'Running';
-            apiStatus.style.color = '#4CAF50';
-            hideLoading();
-        } else if (status === 'disconnected') {
-            esp32Status.textContent = 'Disconnected';
-            esp32Status.style.color = '#f44336';
-            apiStatus.textContent = 'Error';
-            apiStatus.style.color = '#f44336';
-            showLoading();
-        } else {
-            esp32Status.textContent = 'Checking...';
-            esp32Status.style.color = '#ff9800';
-            apiStatus.textContent = 'Checking...';
-            apiStatus.style.color = '#ff9800';
-        }
-    }
-}
+    const readingStatus = getElementSafe('readingStatus');
+    const hasReading = Boolean(lastData?.timestamp);
 
-function showLoading() {
-    const spinner = getElementSafe('loadingSpinner');
-    if (spinner) spinner.style.display = 'flex';
+    if (status === 'connected') {
+        esp32Status.textContent = hasReading ? 'Reading received' : 'Awaiting readings';
+        apiStatus.textContent = 'Running';
+        readingStatus.textContent = hasReading ? 'Reading received' : 'Awaiting readings';
+        readingStatus.dataset.state = hasReading ? 'live' : 'waiting';
+    } else if (status === 'disconnected') {
+        esp32Status.textContent = 'Unavailable';
+        apiStatus.textContent = 'Unavailable';
+        readingStatus.textContent = hasReading ? 'Last known reading' : 'API unavailable';
+        readingStatus.dataset.state = 'offline';
+    }
+
+    hideLoading();
 }
 
 function hideLoading() {

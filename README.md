@@ -1,82 +1,57 @@
-# Electricity Meter New
+# Volt Vista
 
-## Overview
-Electricity Meter New is a project designed to monitor and measure electrical energy consumption. The system collects meter readings, processes consumption data, and provides insights for efficient energy management.
+A local electricity-monitoring dashboard that displays meter readings, tracks bulb states, and explores appliance recognition from aggregate power data.
 
 ## Features
-- Real-time electricity consumption monitoring
-- Energy usage calculation
-- Meter reading display
-- Data logging and storage
-- User-friendly dashboard/interface
-- Accurate energy measurement
 
-## Technologies Used
-- Arduino / ESP32 / ESP8266
-- C++
-- Sensors and Metering Modules
-- Wi-Fi Communication (if applicable)
-- Web Dashboard / Mobile Interface (if applicable)
+- Display voltage, current, power, and three configured bulb states.
+- Receive readings over HTTP and update connected dashboards over WebSockets.
+- Inspect appliance signatures using the experimental non-intrusive load monitoring (NILM) tools.
+- Explore simulated historical charts and illustrative cost forecasts. The dashboard labels these separately from meter readings.
 
-## Hardware Requirements
-- Microcontroller (ESP32/ESP8266/Arduino)
-- Electricity Meter Sensor
-- Power Supply
-- Connecting Wires
-- Display Module (Optional)
+## Tech stack
 
-## Software Requirements
-- Arduino IDE
-- Required Libraries
-- Serial Monitor
-- Web Browser (for dashboard)
+Python, FastAPI, Uvicorn, NumPy, HTML, CSS, JavaScript, and Chart.js.
+
+## Screenshots
+
+*Placeholder for a dashboard screenshot captured with a sample reading.*
 
 ## Installation
 
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   ```
+Requires Python 3.11 or newer. The browser loads Chart.js and Font Awesome from CDNs.
 
-2. Open the project in Arduino IDE.
+```sh
+git clone https://github.com/Sneha-2371/Volt-Vista-Project-.git
+cd Volt-Vista-Project-
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
 
-3. Install all required libraries.
-
-4. Select the correct board and COM port.
-
-5. Upload the code to the microcontroller.
+PowerShell activation command: `.venv\Scripts\Activate.ps1`.
 
 ## Usage
 
-1. Power on the device.
-2. Connect to the configured network.
-3. Open the monitoring dashboard.
-4. View real-time electricity consumption data.
+Open [the local dashboard](http://127.0.0.1:8000/dashboard/) or [the interactive API docs](http://127.0.0.1:8000/docs).
 
-## Project Structure
+Try the dashboard with a sample reading from another terminal:
 
-```
-Electricity meter new/
-│
-├── src/
-├── include/
-├── data/
-├── docs/
-├── README.md
-└── configuration files
+```sh
+curl -X POST http://127.0.0.1:8000/api/bulb-data \
+  -H 'Content-Type: application/json' \
+  -d '{"voltage":230,"current":0.174,"power":40,"bulb1":true,"bulb2":false,"bulb3":false}'
 ```
 
-## Future Enhancements
-- Cloud data storage
-- Historical usage analytics
-- Mobile application
-- Billing estimation
-- Alert and notification system
+The dashboard should show 230 V, about 0.17 A, 40 W, and one active bulb. Readings and uploaded datasets are held in memory for the running process. For an existing meter integration, use the input schemas under `/docs`. Firmware and external datasets are not included.
 
-## Author
+## Project structure
 
-Developed by Sneha
+- `main.py` — meter input, live updates, and appliance analysis API
+- `dashboard/` — browser interface and assets
+- `requirements.txt` — Python dependencies
 
 ## License
 
-This project is for educational and development purposes.
+[MIT](LICENSE)
