@@ -75,7 +75,7 @@ Electricity meter new/
 
 ## Author
 
-Developed by Hritik
+Developed by Sneha
 
 ## License
 
