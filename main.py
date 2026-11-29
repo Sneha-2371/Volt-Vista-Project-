@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -591,9 +593,11 @@ async def root():
         }
     }
 
+app.mount("/dashboard", StaticFiles(directory=Path(__file__).resolve().parent / "dashboard", html=True), name="dashboard")
+
 if __name__ == "__main__":
     print("🚀 Smart Meter API with NILM starting on http://0.0.0.0:8000")
-    print("📊 Dashboard: http://localhost:8000")
+    print("📊 Dashboard: http://localhost:8000/dashboard/")
     print("🔌 WebSocket Live: ws://localhost:8000/ws/live")
     print("🧠 WebSocket NILM: ws://localhost:8000/ws/nilm")
     print("📈 NILM Endpoints: /api/nilm/*")

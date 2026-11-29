@@ -1,15 +1,20 @@
 :root {
-  --primary: #2563eb;
+  --primary: #55dfc8;
+  --panel: #111b2a;
+  --panel-raised: #172437;
+  --line: #293a50;
+  --text: #eef4fb;
+  color-scheme: dark;
   --primary-dark: #1d4ed8;
   --secondary: #10b981;
   --accent: #f59e0b;
   --danger: #ef4444;
   --warning: #f59e0b;
   --success: #10b981;
-  --dark: #1f2937;
+  --dark: var(--text);
   --darker: #111827;
   --light: #f8fafc;
-  --gray: #6b7280;
+  --gray: #a9bbcf;
   --gray-light: #e5e7eb;
 }
 
@@ -17,11 +22,11 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: system-ui, sans-serif;
 }
 
 body {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: radial-gradient(ellipse at top, #13293a 0, #0a101c 620px);
   color: white;
   min-height: 100vh;
   padding: 20px;
@@ -29,7 +34,7 @@ body {
 
 /* Header */
 header {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--panel);
   backdrop-filter: blur(10px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   padding: 1rem 5%;
@@ -96,7 +101,7 @@ nav a:hover, nav a.nav-active {
 
 /* Section Styling */
 section {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--panel);
   backdrop-filter: blur(10px);
   border-radius: 20px;
   padding: 2rem;
@@ -121,13 +126,13 @@ section {
 /* Metrics Grid */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1.5rem;
   margin-bottom: 1rem;
 }
 
 .metric-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--panel-raised);
   color: white;
   padding: 1.5rem;
   border-radius: 15px;
@@ -143,22 +148,21 @@ section {
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
 }
 
-.metric-card.voltage { 
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-}
-.metric-card.current { 
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); 
-}
-.metric-card.power { 
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); 
-}
-.metric-card.status { 
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); 
-}
+.metric-card.voltage { --metric-accent: #f5cc77; }
+.metric-card.current { --metric-accent: #a5b9fa; }
+.metric-card.power { --metric-accent: #55dfc8; }
+.metric-card.status { --metric-accent: #81c3fa; }
 
 .metric-icon {
-  font-size: 2.5rem;
-  opacity: 0.9;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 2.5rem;
+  border-radius: 10px;
+  background: #0e1826;
+  color: var(--metric-accent);
+  font-size: 1.1rem;
 }
 
 .metric-info h3 {
@@ -287,7 +291,7 @@ section {
 
 /* IMPROVED NILM Section Styles */
 .nilm-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--panel-raised);
   color: white;
   padding: 40px 0;
 }
@@ -730,13 +734,13 @@ section {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
 
 .chart-card {
-  background: white;
+  background: var(--panel-raised);
   padding: 1.5rem;
   border-radius: 15px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -765,13 +769,13 @@ section {
 
 .stats-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1.5rem;
   margin-top: 2rem;
 }
 
 .stat-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--panel-raised);
   color: white;
   padding: 1.5rem;
   border-radius: 15px;
@@ -815,7 +819,7 @@ section {
 }
 
 .prediction-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--panel-raised);
   color: white;
   padding: 1.5rem;
   border-radius: 15px;
@@ -925,7 +929,7 @@ section {
 }
 
 .detailed-chart-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--panel);
   padding: 1.5rem;
   border-radius: 15px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -1143,4 +1147,80 @@ footer {
 .power-high {
   background: rgba(244, 67, 54, 0.3);
   color: #f44336;
+}
+/* Dashboard layout and interaction */
+header {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 1rem 1.35rem;
+  border: 1px solid var(--line);
+}
+
+nav {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+}
+
+nav a:hover,
+nav a.nav-active {
+  background: #1a383e;
+  color: var(--primary);
+  transform: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+section, .metric-card, .chart-card, .detailed-chart-card {
+  border: 1px solid var(--line);
+}
+
+#dashboard .section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  font-size: clamp(1.65rem, 4vw, 2.5rem);
+  letter-spacing: -.035em;
+}
+
+#readingStatus {
+  background: #243146;
+  color: var(--text);
+  border-radius: 20px;
+  padding: .35rem .65rem;
+  font-size: .75rem;
+  letter-spacing: 0;
+}
+
+#readingStatus[data-state="live"] {
+  background: #163b3b;
+  color: #8cf0da;
+}
+
+.metric-value {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 540px) {
+  body { padding: .75rem; }
+  .container { padding: 0; }
+  section { padding: 1rem; }
+  .metric-card, .chart-card { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.section-note {
+  color: var(--gray);
+  margin-bottom: 1rem;
 }
